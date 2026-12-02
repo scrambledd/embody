@@ -8,11 +8,15 @@
   },
   "scripts": {
     "build-index": "node scripts/build-index.js",
+    "match": "node --env-file-if-exists=.env scripts/match.js",
     "test": "node --test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@huggingface/transformers": "^4.3.2",
     "better-sqlite3": "^13.2.0",
-    "csv-parse": "^7.0.3"
+    "csv-parse": "^7.0.3",
+    "openai": "^7.68.0",
+    "zod": "^4.6.7"
   }
 }

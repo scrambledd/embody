@@ -1,4 +1,11 @@
-import { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env } from '@huggingface/transformers';
+import {
+  AutoProcessor,
+  AutoTokenizer,
+  CLIPTextModelWithProjection,
+  CLIPVisionModelWithProjection,
+  RawImage,
+  env,
+} from '@huggingface/transformers';
 import { DATA_DIR } from './db.js';
 
 export const CLIP_MODEL = 'Xenova/clip-vit-base-patch32';
@@ -14,6 +21,16 @@ export async function loadImageEmbedder() {
     const image = (await RawImage.fromBlob(blob)).rgb();
     const { image_embeds } = await model(await processor(image));
     return normalize(image_embeds.data);
+  };
+}
+
+/** Returns a function that turns an English phrase into an embedding comparable with the image ones. */
+export async function loadTextEmbedder() {
+  const tokenizer = await AutoTokenizer.from_pretrained(CLIP_MODEL);
+  const model = await CLIPTextModelWithProjection.from_pretrained(CLIP_MODEL, { dtype: 'fp32' });
+  return async (text) => {
+    const { text_embeds } = await model(tokenizer([text], { padding: true, truncation: true }));
+    return normalize(text_embeds.data);
   };
 }
 
