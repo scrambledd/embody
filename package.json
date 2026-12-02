@@ -9,13 +9,16 @@
   "scripts": {
     "build-index": "node scripts/build-index.js",
     "match": "node --env-file-if-exists=.env scripts/match.js",
+    "server": "node --env-file-if-exists=.env server/index.js",
     "test": "node --test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
+    "@hono/node-server": "^2.1.11",
     "@huggingface/transformers": "^4.3.2",
     "better-sqlite3": "^13.2.0",
     "csv-parse": "^7.0.3",
+    "hono": "^4.13.23",
     "openai": "^7.68.0",
     "zod": "^4.6.7"
   }

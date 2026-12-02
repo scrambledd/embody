@@ -4,9 +4,9 @@ import Database from 'better-sqlite3';
 
 export const DATA_DIR = fileURLToPath(new URL('../data/', import.meta.url));
 
-export function openDb() {
+export function openDb(file = `${DATA_DIR}journal.db`) {
   mkdirSync(DATA_DIR, { recursive: true });
-  const db = new Database(`${DATA_DIR}journal.db`);
+  const db = new Database(file);
   db.pragma('journal_mode = WAL');
   db.exec(`
     CREATE TABLE IF NOT EXISTS artworks (
@@ -22,6 +22,16 @@ export function openDb() {
       image_url_small TEXT NOT NULL CHECK (image_url_small <> ''),
       object_url      TEXT NOT NULL,
       embedding       BLOB NOT NULL
+    );
+
+    -- Timestamps are ISO 8601 in UTC. If an artwork leaves the index, its entries lose their cover.
+    CREATE TABLE IF NOT EXISTS entries (
+      id         INTEGER PRIMARY KEY,
+      title      TEXT NOT NULL,
+      body       TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      artwork_id INTEGER REFERENCES artworks(id) ON DELETE SET NULL
     );
 
     -- Import progress. 'failed' objects are retried on the next run.
