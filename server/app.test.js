@@ -90,6 +90,32 @@ test('suggests three artworks, and leaves out the ones already shown', async () 
   assert.ok(second.data.picks.every((pick) => !shown.includes(pick.artwork.id)));
 });
 
+test('keeps all suggestions until a cover is chosen', async () => {
+  const { db, send } = setup();
+  const { data: entry } = await send('POST', '/api/entries', { body: 'text' });
+  const path = `/api/entries/${entry.id}`;
+  const suggest = async (exclude) => (await send('POST', '/api/suggest', { entry_id: entry.id, exclude })).data.picks;
+  const stored = async () => (await send('GET', path)).data.suggestions;
+  assert.deepEqual(await stored(), []);
+
+  const first = await suggest([]);
+  assert.deepEqual(await stored(), first);
+  const second = await suggest(first.map((pick) => pick.artwork.id));
+  assert.deepEqual(await stored(), [...first, ...second]);
+  await send('PATCH', path, { title: 'edited' });
+  assert.deepEqual(await stored(), [...first, ...second]);
+
+  await send('PATCH', path, { artwork_id: second[0].artwork.id });
+  assert.deepEqual(await stored(), []);
+  await suggest([]);
+  assert.deepEqual(await stored(), []);
+
+  await send('PATCH', path, { artwork_id: null });
+  await suggest([]);
+  await send('DELETE', path);
+  assert.equal(db.prepare('SELECT count(*) FROM suggestions').pluck().get(), 0);
+});
+
 test('explains why suggestions are not possible', async () => {
   const { send } = setup({ artworkCount: 0 });
   const { data: empty } = await send('POST', '/api/entries', { body: '  ' });

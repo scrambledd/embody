@@ -1,0 +1,324 @@
+:root {
+  --paper: #f0f0ee;
+  --ink: #000;
+  --grey: #8a8a8a;
+  --gold: #9a7200;
+  --line: #d4d4d1;
+  --font: 'VT323', monospace; /* stand-in until NeueBit or Mondwest is chosen */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 22px/1.35 var(--font);
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 96px;
+}
+
+h1,
+h2 {
+  font: inherit;
+}
+
+h1 {
+  font-size: 34px;
+  margin: 32px 0 24px;
+}
+
+h2 {
+  font-size: 28px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  color: var(--grey);
+  cursor: default;
+}
+
+a:hover,
+button:hover:enabled {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.grey {
+  color: var(--grey);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.right {
+  text-align: right;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[role='alert'] {
+  margin: 16px 0;
+}
+
+/* Entry list */
+article {
+  margin-bottom: 40px;
+}
+
+article + article {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.entry {
+  display: block;
+}
+
+.entry:hover {
+  text-decoration: none;
+}
+
+.entry:hover h2 {
+  text-decoration: underline;
+}
+
+.entry time {
+  font-size: 19px;
+}
+
+.entry .text {
+  margin-top: 8px;
+}
+
+/* Artworks */
+.cover {
+  margin-bottom: 16px;
+}
+
+.cover .artwork img {
+  max-height: 480px;
+}
+
+.credit {
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.credit a {
+  text-decoration: underline;
+}
+
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(240 240 238 / 85%);
+}
+
+.details {
+  padding: 20px;
+}
+
+.details img {
+  max-height: 55vh;
+  margin: 12px 0;
+}
+
+/* Editor */
+.editor-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  margin-bottom: 48px;
+}
+
+.editor-header .right {
+  white-space: nowrap;
+}
+
+.to-entries {
+  justify-self: start;
+}
+
+.title {
+  width: 100%;
+  font-size: 28px;
+}
+
+.title:focus-visible,
+textarea:focus-visible {
+  outline: none; /* the text cursor shows the focus */
+}
+
+::placeholder {
+  color: var(--grey);
+  opacity: 1;
+}
+
+hr {
+  margin: 12px 0 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.grow {
+  display: grid;
+}
+
+.grow::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+}
+
+.grow::after,
+.grow textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 40vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* With a cover, the art follows right after the text. */
+.grow.compact::after,
+.grow.compact textarea {
+  min-height: 0;
+}
+
+.grow textarea {
+  overflow: hidden;
+  resize: none;
+}
+
+.suggestions {
+  margin-top: 32px;
+}
+
+.suggestions .cover {
+  margin-bottom: 40px;
+}
+
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 20px;
+}
+
+/* Room for [yes, select cover] and [cancel] on two lines, so nothing below moves. */
+.select-cover {
+  min-height: 2lh;
+}
+
+/* Only newly added artworks fade in. */
+.picks figure {
+  min-width: 0;
+  animation: fade-in 1.2s ease-out;
+}
+
+.picks .artwork {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.picks .artwork img {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picks figure {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    padding: 20px 16px 72px;
+  }
+
+  /* The date gets its own row below the buttons. */
+  .editor-header {
+    grid-template-columns: auto 1fr;
+  }
+
+  .editor-header .right {
+    white-space: normal;
+  }
+
+  .editor-header time {
+    grid-area: 2 / 1 / auto / span 2;
+    text-align: center;
+  }
+
+  .picks {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-bottom: 24px;
+  }
+
+  .select-cover {
+    min-height: 1lh; /* both fit on one line */
+  }
+
+  .picks .artwork img {
+    height: auto;
+    max-height: 60vh;
+  }
+}

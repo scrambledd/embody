@@ -8,6 +8,16 @@ export function openDb(file = `${DATA_DIR}journal.db`) {
   mkdirSync(DATA_DIR, { recursive: true });
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
+  db.transaction(createTables).immediate(db);
+  return db;
+}
+
+function createTables(db) {
+  // The first version of this table only had room for three suggestions per entry.
+  const columns = db.pragma('table_info(suggestions)').map((column) => column.name);
+  const outdated = columns.length > 0 && !columns.includes('id');
+  if (outdated) db.exec('ALTER TABLE suggestions RENAME TO old_suggestions');
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS artworks (
       id              INTEGER PRIMARY KEY,
@@ -34,6 +44,16 @@ export function openDb(file = `${DATA_DIR}journal.db`) {
       artwork_id INTEGER REFERENCES artworks(id) ON DELETE SET NULL
     );
 
+    -- All suggestions of an entry, oldest first, kept only until it gets a cover.
+    CREATE TABLE IF NOT EXISTS suggestions (
+      id         INTEGER PRIMARY KEY,
+      entry_id   INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+      slot       TEXT NOT NULL,
+      reason     TEXT NOT NULL,
+      artwork_id INTEGER NOT NULL REFERENCES artworks(id) ON DELETE CASCADE,
+      UNIQUE (entry_id, artwork_id)
+    );
+
     -- Import progress. 'failed' objects are retried on the next run.
     CREATE TABLE IF NOT EXISTS import_queue (
       met_object_id INTEGER PRIMARY KEY,
@@ -42,5 +62,12 @@ export function openDb(file = `${DATA_DIR}journal.db`) {
                     CHECK (status IN ('pending', 'done', 'skipped', 'failed'))
     );
   `);
-  return db;
+
+  if (outdated) {
+    db.exec(`
+      INSERT INTO suggestions (entry_id, slot, reason, artwork_id)
+        SELECT entry_id, slot, reason, artwork_id FROM old_suggestions ORDER BY entry_id, slot;
+      DROP TABLE old_suggestions;
+    `);
+  }
 }

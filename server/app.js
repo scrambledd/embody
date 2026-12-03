@@ -14,7 +14,7 @@ const changesSchema = z.strictObject({
   body: z.string().optional(),
   artwork_id: id.nullable().optional(),
 });
-// `exclude` holds artworks already shown, for [other suggestions].
+// `exclude` holds artworks already shown, for [more suggestions].
 const suggestSchema = z.strictObject({ entry_id: id, exclude: z.array(id).default([]) });
 
 /** `loadEmbedder` and `createAi` are only called for suggestions, so writing works without a key. */
@@ -72,6 +72,7 @@ export function createApp({ db, loadEmbedder, createAi }) {
     const exclude = new Set(input.exclude);
     const artworks = getArtworks().filter((artwork) => !exclude.has(artwork.id));
     const { picks } = await suggest(text, { artworks, embedText: await getEmbedder(), ask });
+    entries.keepSuggestions(entry.id, picks);
     return c.json({ picks });
   });
 

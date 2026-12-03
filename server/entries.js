@@ -1,4 +1,5 @@
-// Reads and writes journal entries. Each returned entry carries its cover as `artwork`, or null.
+// Reads and writes journal entries. Each returned entry carries its cover as `artwork`, or null,
+// and while it has no cover, all its `suggestions` as [{ slot, reason, artwork }].
 const ARTWORK_COLUMNS = `id, met_object_id, title, artist, date, classification, department,
   credit_line, image_url, image_url_small, object_url`;
 
@@ -14,10 +15,20 @@ export function createEntries(db) {
      WHERE id = @id`,
   );
   const remove = db.prepare('DELETE FROM entries WHERE id = ?');
+  const selectSuggestions = db.prepare(
+    'SELECT slot, reason, artwork_id FROM suggestions WHERE entry_id = ? ORDER BY id',
+  );
+  const insertSuggestion = db.prepare(
+    'INSERT OR IGNORE INTO suggestions (entry_id, slot, reason, artwork_id) VALUES (?, ?, ?, ?)',
+  );
+  const clearSuggestions = db.prepare('DELETE FROM suggestions WHERE entry_id = ?');
 
   const withArtwork = ({ artwork_id, ...entry }) => ({
     ...entry,
     artwork: artwork_id === null ? null : selectArtwork.get(artwork_id),
+    suggestions: selectSuggestions
+      .all(entry.id)
+      .map(({ artwork_id: id, ...pick }) => ({ ...pick, artwork: selectArtwork.get(id) })),
   });
   const get = (id) => {
     const row = selectOne.get(id);
@@ -33,14 +44,21 @@ export function createEntries(db) {
       return get(lastInsertRowid);
     },
     /** Changes only the given fields. Choosing a cover doesn't count as editing the text. */
-    update(id, changes) {
+    update: db.transaction((id, changes) => {
       const row = selectOne.get(id);
       if (!row) return undefined;
       const next = { ...row, ...changes };
       if (next.title !== row.title || next.body !== row.body) next.updated_at = new Date().toISOString();
       save.run(next);
+      if (next.artwork_id !== null) clearSuggestions.run(id);
       return get(id);
-    },
+    }),
+    /** Adds to the stored suggestions. Does nothing if the entry has a cover or was deleted meanwhile. */
+    keepSuggestions: db.transaction((id, picks) => {
+      const row = selectOne.get(id);
+      if (!row || row.artwork_id !== null) return;
+      for (const { slot, reason, artwork } of picks) insertSuggestion.run(id, slot, reason, artwork.id);
+    }),
     remove: (id) => remove.run(id).changes > 0,
   };
 }
