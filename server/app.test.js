@@ -31,7 +31,7 @@ async function fakeAsk({ prompt, schema }) {
   if (!prompt.includes('<candidates')) return schema.parse({ literal: 'a', mood: 'b', wildcard: 'c' });
   const first = (slot) => prompt.match(new RegExp(`<candidates slot="${slot}"[^>]*>\\n(\\d+):`))[1];
   return schema.parse(
-    Object.fromEntries(['literal', 'mood', 'wildcard'].map((slot) => [slot, { id: first(slot), reason: 'x' }])),
+    Object.fromEntries(['literal', 'mood', 'wildcard'].map((slot) => [slot, { id: first(slot) }])),
   );
 }
 

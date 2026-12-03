@@ -25,16 +25,20 @@ test('rejects works without a small image', () => {
   }
 });
 
-test('keeps only paintings, drawings, prints and photographs', () => {
+test('keeps only paintings, drawings, prints, photographs and sculptures', () => {
   assert.equal(artworkKind('Prints', 'Print'), 'print');
   assert.equal(artworkKind('Photographs|Prints', ''), 'photograph');
-  for (const other of ['Vases', 'Textiles-Printed', 'Prints|Ephemera', 'Books|Prints', 'Photographic Equipment']) {
+  for (const sculpture of ['Sculpture', 'Stone Sculpture', 'Sculpture-Bronze']) {
+    assert.equal(artworkKind(sculpture, 'Statue'), 'sculpture');
+  }
+  for (const other of ['Sculpture-Architectural', 'Sculpture-Miniature', 'Reproductions-Sculpture', 'Vases', 'Textiles-Printed', 'Prints|Ephemera', 'Books|Prints', 'Photographic Equipment']) {
     assert.equal(artworkKind(other, 'Painting'), null);
   }
 });
 
 test('falls back to the object name only when classification is empty', () => {
   assert.equal(artworkKind('', 'Watercolor'), 'drawing');
+  assert.equal(artworkKind('', 'Sculpture'), 'sculpture');
   assert.equal(artworkKind('', 'Vase'), null);
   assert.equal(artworkKind(undefined, undefined), null);
 });

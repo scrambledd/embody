@@ -42,10 +42,10 @@ export default function Suggestions({ entry, canSearch, saveText, onCover }) {
       {entry?.artwork && <Cover artwork={entry.artwork} />}
       {picks.length > 0 && (
         <div className="picks">
-          {picks.map(({ reason, artwork }) => (
+          {picks.map(({ slot, artwork }) => (
             <figure key={artwork.id}>
               <Artwork artwork={artwork} />
-              <p>{reason}</p>
+              <p className="slot">{slot}</p>
               <div className="select-cover">
                 {artwork.id === entry?.artwork?.id ? (
                   <span className="grey">selected as cover</span>

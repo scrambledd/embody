@@ -1,5 +1,5 @@
 // Reads and writes journal entries. Each returned entry carries its cover as `artwork`, or null,
-// and while it has no cover, all its `suggestions` as [{ slot, reason, artwork }].
+// and while it has no cover, all its `suggestions` as [{ slot, artwork }].
 const ARTWORK_COLUMNS = `id, met_object_id, title, artist, date, classification, department,
   credit_line, image_url, image_url_small, object_url`;
 
@@ -16,10 +16,10 @@ export function createEntries(db) {
   );
   const remove = db.prepare('DELETE FROM entries WHERE id = ?');
   const selectSuggestions = db.prepare(
-    'SELECT slot, reason, artwork_id FROM suggestions WHERE entry_id = ? ORDER BY id',
+    'SELECT slot, artwork_id FROM suggestions WHERE entry_id = ? ORDER BY id',
   );
   const insertSuggestion = db.prepare(
-    'INSERT OR IGNORE INTO suggestions (entry_id, slot, reason, artwork_id) VALUES (?, ?, ?, ?)',
+    'INSERT OR IGNORE INTO suggestions (entry_id, slot, artwork_id) VALUES (?, ?, ?)',
   );
   const clearSuggestions = db.prepare('DELETE FROM suggestions WHERE entry_id = ?');
 
@@ -57,7 +57,7 @@ export function createEntries(db) {
     keepSuggestions: db.transaction((id, picks) => {
       const row = selectOne.get(id);
       if (!row || row.artwork_id !== null) return;
-      for (const { slot, reason, artwork } of picks) insertSuggestion.run(id, slot, reason, artwork.id);
+      for (const { slot, artwork } of picks) insertSuggestion.run(id, slot, artwork.id);
     }),
     remove: (id) => remove.run(id).changes > 0,
   };

@@ -36,11 +36,11 @@ test('returns three different picks, and rejects ids that were not candidates', 
   const ask = async ({ schema }) => {
     if (++calls === 1) return schema.parse({ literal: 'a', mood: 'b', wildcard: 'c' });
     const answer = {
-      literal: { id: '2', reason: 'x' },
-      mood: { id: '13', reason: 'y' },
-      wildcard: { id: '45', reason: 'z' },
+      literal: { id: '2' },
+      mood: { id: '13' },
+      wildcard: { id: '45' },
     };
-    assert.equal(schema.safeParse({ ...answer, literal: { id: '99', reason: 'x' } }).success, false);
+    assert.equal(schema.safeParse({ ...answer, literal: { id: '99' } }).success, false);
     return schema.parse(answer);
   };
   const { picks } = await suggest('entry', { artworks, embedText: async () => query, ask });

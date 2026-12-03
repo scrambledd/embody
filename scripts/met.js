@@ -12,6 +12,12 @@ const KINDS = new Map([
   ['Drawings', 'drawing'],
   ['Prints', 'print'],
   ['Photographs', 'photograph'],
+  // Left out on purpose: Sculpture-Architectural, Sculpture-Miniature, reproductions and casts.
+  ...[
+    'Sculpture', 'Stone Sculpture', 'Stone-Sculpture', 'Wood-Sculpture', 'Metal-Sculpture', 'Ceramics-Sculpture',
+    'Sculpture-Stone', 'Sculpture-Wood', 'Sculpture-Bronze', 'Sculpture-Marble', 'Sculpture-Alabaster',
+    'Sculpture-Plaster', 'Sculpture-Terracotta',
+  ].map((name) => [name, 'sculpture']),
 ]);
 
 // The American Wing leaves `classification` empty, so its works are recognised by object name.
@@ -22,6 +28,7 @@ const KINDS_BY_OBJECT_NAME = new Map([
   ['Drawing', 'drawing'],
   ['Print', 'print'],
   ['Photograph', 'photograph'],
+  ['Sculpture', 'sculpture'],
 ]);
 
 /**

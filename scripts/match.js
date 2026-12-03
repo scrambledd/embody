@@ -23,10 +23,9 @@ try {
 
   const { phrases, picks } = await suggest(entry, { artworks, embedText: await loadTextEmbedder(), ask });
   console.log(`Searched ${artworks.length} artworks from The Metropolitan Museum of Art.`);
-  for (const { slot, reason, artwork } of picks) {
+  for (const { slot, artwork } of picks) {
     console.log(`\n${slot.toUpperCase()}  (searched for: ${phrases[slot]})`);
     console.log(`  ${artwork.title}, ${artwork.artist}, ${artwork.date || 'undated'}`);
-    console.log(`  ${reason}`);
     console.log(`  ${artwork.object_url}`);
     console.log(`  ${artwork.image_url_small}`);
   }

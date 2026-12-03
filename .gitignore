@@ -9,6 +9,8 @@
 *.db-journal
 *.db-wal
 *.db-shm
+# The shared art index holds no journal entries (see npm run export-index)
+!/art-index/art-index.db
 
 # Dependencies
 node_modules/

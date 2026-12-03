@@ -49,7 +49,6 @@ function createTables(db) {
       id         INTEGER PRIMARY KEY,
       entry_id   INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
       slot       TEXT NOT NULL,
-      reason     TEXT NOT NULL,
       artwork_id INTEGER NOT NULL REFERENCES artworks(id) ON DELETE CASCADE,
       UNIQUE (entry_id, artwork_id)
     );
@@ -65,9 +64,14 @@ function createTables(db) {
 
   if (outdated) {
     db.exec(`
-      INSERT INTO suggestions (entry_id, slot, reason, artwork_id)
-        SELECT entry_id, slot, reason, artwork_id FROM old_suggestions ORDER BY entry_id, slot;
+      INSERT INTO suggestions (entry_id, slot, artwork_id)
+        SELECT entry_id, slot, artwork_id FROM old_suggestions ORDER BY entry_id, slot;
       DROP TABLE old_suggestions;
     `);
+  }
+
+  // Suggestions used to come with a reason written by the AI; the slot name is shown instead.
+  if (db.pragma('table_info(suggestions)').some((column) => column.name === 'reason')) {
+    db.exec('ALTER TABLE suggestions DROP COLUMN reason');
   }
 }
